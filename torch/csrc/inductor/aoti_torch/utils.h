@@ -12,16 +12,18 @@
 #include <torch/csrc/inductor/aoti_torch/c/shim.h>
 #include <optional>
 
-#define AOTI_TORCH_CONVERT_EXCEPTION_TO_ERROR_CODE(...)    \
-  try {                                                    \
-    __VA_ARGS__                                            \
-  } catch (const std::exception& e) {                      \
-    LOG(ERROR) << "Exception in aoti_torch: " << e.what(); \
-    return AOTI_TORCH_FAILURE;                             \
-  } catch (...) {                                          \
-    LOG(ERROR) << "Exception in aoti_torch: UNKNOWN";      \
-    return AOTI_TORCH_FAILURE;                             \
-  }                                                        \
+#define AOTI_TORCH_CONVERT_EXCEPTION_TO_ERROR_CODE(...)           \
+  try {                                                           \
+    __VA_ARGS__                                                   \
+  } catch (const std::exception& e) {                             \
+    LOG(ERROR) << "Exception in aoti_torch: " << e.what();        \
+    aoti_torch_set_last_error(e.what());                          \
+    return AOTI_TORCH_FAILURE;                                    \
+  } catch (...) {                                                 \
+    LOG(ERROR) << "Exception in aoti_torch: UNKNOWN";             \
+    aoti_torch_set_last_error("Unknown exception in aoti_torch"); \
+    return AOTI_TORCH_FAILURE;                                    \
+  }                                                               \
   return AOTI_TORCH_SUCCESS;
 
 namespace torch::aot_inductor {

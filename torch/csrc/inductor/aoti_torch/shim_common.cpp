@@ -65,6 +65,18 @@
 using namespace torch::aot_inductor;
 
 namespace {
+thread_local std::string aoti_last_error_msg;
+} // namespace
+
+const char* aoti_torch_get_last_error() {
+  return aoti_last_error_msg.empty() ? nullptr : aoti_last_error_msg.c_str();
+}
+
+void aoti_torch_set_last_error(const char* msg) {
+  aoti_last_error_msg = msg ? msg : "";
+}
+
+namespace {
 static c10::Device c10_device(int32_t device_type, int32_t device_index) {
   if (device_type == aoti_torch_device_type_cpu()) {
     return c10::Device(static_cast<c10::DeviceType>(device_type));
